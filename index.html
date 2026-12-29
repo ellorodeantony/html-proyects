@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Feliz Navidad, Gabu — Free Spirits &amp; MCR</title>
+    <style>
+        /* =========================================================
+           1. VARIABLES DE TEMA (FREE SPIRITS / MY CHEMICAL ROMANCE)
+           ========================================================= */
+        :root {
+            --bg-color: #f4f0ec;
+            --bg-gradient: linear-gradient(180deg, #f4f0ec 0%, #ede6e1 55%, #e8e1dc 100%);
+            --card-bg: rgba(255, 255, 255, 0.86);
+            --card-solid: #ffffff;
+            --border-subtle: #d8cfc9;
+            --accent: #6b5665;
+            --accent-dark: #4a3a45;
+            --accent-soft: rgba(107, 86, 101, 0.12);
+            --text-main: #1b181a;
+            --text-muted: #544950;
+            --btn-primary-bg: #4a3a45;
+            --btn-primary-text: #ffffff;
+            --topbar-bg: rgba(244, 240, 236, 0.9);
+            --shadow-card: 0 14px 36px rgba(27, 24, 26, 0.08);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+        }
+
+        body.theme-mcr {
+            --bg-color: #151312;
+            --bg-gradient: radial-gradient(circle at 50% 0%, #241d1c 0%, #151312 60%, #0d0b0a 100%);
+            --card-bg: #f0e6d2;
+            --card-solid: #f0e6d2;
+            --border-subtle: #9e1b1b;
+            --accent: #b01e1e;
+            --accent-dark: #871515;
+            --accent-soft: rgba(176, 30, 30, 0.14);
+            --text-main: #1c1917;
+            --text-muted: #463c37;
+            --btn-primary-bg: #b01e1e;
+            --btn-primary-text: #f7f1e3;
+            --topbar-bg: rgba(21, 19, 18, 0.92);
+            --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            background-color: var(--bg-color);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.45s ease, color 0.35s ease;
+        }
+
+        body.no-scroll {
+            overflow: hidden;
+        }
+
+        /* Textura sutil oscura en modo MCR */
+        .mcr-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+                radial-gradient(circle at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.45) 100%);
+            background-size: 16px 16px, 100% 100%;
+        }
+
+        body.theme-mcr .mcr-grain {
+            opacity: 1;
+        }
+
+        /* =========================================================
+           2. CANVAS DE NIEVE Y CONFETI
+           ========================================================= */
+        #snowCanvas,
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #snowCanvas {
+            z-index: 2;
+        }
+
+        #confettiCanvas {
+            z-index: 75;
+        }
+
+        /* =========================================================
+           3. GUIRNALDA DE LUCES NAVIDEÑAS
+           ========================================================= */
+        .lights-wire {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 28px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            z-index: 55;
+            pointer-events: none;
+            border-top: 2px solid rgba(40, 35, 38, 0.35);
+            transition: opacity 0.35s ease;
+        }
+
+        body.theme-mcr .lights-wire {
+            border-top-color: rgba(240, 230, 210, 0.2);
+        }
+
+        .bulb {
+            width: 9px;
+            height: 13px;
+            border-radius: 50% 50% 45% 45%;
+            margin-top: 3px;
+            position: relative;
+            animation: bulbPulse 1.6s infinite alternate ease-in-out;
+        }
+
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 2px;
+            width: 5px;
+            height: 5px;
+            background: #2c282b;
+            border-radius: 1.5px;
+        }
+
+        .bulb-red { background: #dc2626; box-shadow: 0 0 10px rgba(220, 38, 38, 0.75); animation-delay: 0s; }
+        .bulb-gold { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.75); animation-delay: 0.35s; }
+        .bulb-mauve { background: #a855f7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.75); animation-delay: 0.7s; }
+        .bulb-ice { background: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.75); animation-delay: 1.05s; }
+
+        @keyframes bulbPulse {
+            0% { opacity: 0.45; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* =========================================================
+           4. PANTALLA DE BIENVENIDA (SPLASH OVERLAY)
+           ========================================================= */
+        .splash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(244, 240, 236, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .splash-overlay.hidden-splash {
+            opacity: 0;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+
+        .splash-card {
+            width: 100%;
+            max-width: 410px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #d8cfc9;
+            border-radius: 22px;
+            padding: clamp(26px, 6vw, 38px) clamp(22px, 5vw, 32px);
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(27, 24, 26, 0.12);
+        }
+
+        .splash-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #f4f0ec;
+            border: 1px solid #d8cfc9;
+            color: #6b5665;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .splash-title {
+            margin: 0;
+            font-size: clamp(1.85rem, 7vw, 2.35rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.12;
+            color: #1b181a;
+        }
+
+        .splash-subtitle {
+            margin: 12px 0 26px;
+            font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+            line-height: 1.5;
+            color: #544950;
+        }
+
+        .btn-splash-open {
+            width: 100%;
+            min-height: 54px;
+            border: 1px solid #4a3a45;
+            border-radius: 14px;
+            background: #4a3a45;
+            color: #ffffff;
+            font-size: 1.02rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-splash-open:hover {
+            background: #6b5665;
+            border-color: #6b5665;
+        }
+
+        .btn-splash-open:active {
+            transform: scale(0.97);
+        }
+
+        /* =========================================================
+           5. BARRA SUPERIOR PERSISTENTE
+           ========================================================= */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 45;
+            padding: calc(14px + var(--safe-top)) calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left));
+            background: var(--topbar-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: opacity 0.45s ease, transform 0.45s ease, background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        body.theme-mcr .top-bar {
+            border-bottom-color: rgba(158, 27, 27, 0.55);
+        }
+
+        .top-bar.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .top-bar-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* Reproductor izquierdo */
+        .player-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px 4px 5px;
+            border-radius: 999px;
+            background: var(--card-solid);
+            border: 1px solid var(--border-subtle);
+            min-width: 0;
+            max-width: 100%;
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        body.theme-mcr .player-pill {
+            background: #211c1a;
+            border-color: rgba(176, 30, 30, 0.6);
+        }
+
+        .btn-play-toggle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease, transform 0.14s ease;
+        }
+
+        .btn-play-toggle:active {
+            transform: scale(0.92);
+        }
+
+        /* Ecualizador CSS de 3 barras */
+        .equalizer {
+            display: flex;
+            align-items: flex-end;
+            gap: 2.5px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .eq-bar {
+            width: 3px;
+            height: 13px;
+            border-radius: 99px;
+            background: var(--accent);
+            transform-origin: bottom;
+            animation: eqMove 0.65s infinite ease-in-out alternate;
+        }
+
+        .eq-bar:nth-child(1) { animation-delay: 0.05s; }
+        .eq-bar:nth-child(2) { animation-delay: 0.25s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.14s; }
+
+        .equalizer.paused .eq-bar {
+            animation-play-state: paused;
+            transform: scaleY(0.24);
+        }
+
+        @keyframes eqMove {
+            0% { transform: scaleY(0.22); }
+            100% { transform: scaleY(1); }
+        }
+
+        .song-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 140px;
+        }
+
+        body.theme-mcr .song-label {
+            color: #f0e6d2;
+        }
+
+        .btn-mute {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        body.theme-mcr .btn-mute {
+            color: #d6c8b2;
+        }
+
+        .vol-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 56px;
+            height: 4px;
+            border-radius: 99px;
+            background: var(--border-subtle);
+            outline: none;
+            flex-shrink: 0;
+        }
+
+        .vol-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+
+        @media (max-width: 520px) {
+            .vol-slider {
+                display: none;
+            }
+            .song-label {
+                max-width: 120px;
+            }
+        }
+
+        /* Selector de pestañas central */
+        .tabs-wrap {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 999px;
+            background: var(--card-solid);
+            border: 1px solid var(--border-subtle);
+            gap: 3px;
+        }
+
+        body.theme-mcr .tabs-wrap {
+            background: #211c1a;
+            border-color: rgba(176, 30, 30, 0.6);
+        }
+
+        .tab-btn {
+            min-height: 34px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        body.theme-mcr .tab-btn {
+            color: #c8bba6;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        /* Botón de luces derecho */
+        .btn-lights {
+            min-height: 36px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--card-solid);
+            color: var(--text-main);
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: opacity 0.2s ease, background-color 0.25s ease;
+        }
+
+        body.theme-mcr .btn-lights {
+            background: #211c1a;
+            border-color: rgba(176, 30, 30, 0.6);
+            color: #f0e6d2;
+        }
+
+        .btn-lights.lights-off {
+            opacity: 0.55;
+        }
+
+        @media (max-width: 720px) {
+            .top-bar-inner {
+                justify-content: center;
+            }
+        }
+
+        /* =========================================================
+           6. CONTENEDOR PRINCIPAL Y VISTAS
+           ========================================================= */
+        .main-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: calc(118px + var(--safe-top)) 16px calc(40px + var(--safe-bottom));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        @media (min-width: 721px) {
+            .main-stage {
+                padding-top: calc(88px + var(--safe-top));
+            }
+        }
+
+        .main-stage.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .mode-view {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            animation: viewFade 0.36s ease forwards;
+        }
+
+        .mode-view.active-view {
+            display: flex;
+        }
+
+        @keyframes viewFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           7. MODO 1: FREE SPIRITS
+           ========================================================= */
+        .fs-gallery-frame {
+            width: 100%;
+            max-width: 340px;
+            background: #ffffff;
+            border: 1px solid #d8cfc9;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 16px 38px rgba(27, 24, 26, 0.09);
+            margin: 0;
+        }
+
+        @media (max-width: 520px) {
+            .fs-gallery-frame {
+                max-width: 260px;
+            }
+        }
+
+        .fs-frame-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e6ded9;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #6b5665;
+        }
+
+        .fs-photo-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #ede6e1;
+            overflow: hidden;
+        }
+
+        .fs-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .fs-frame-caption {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-top: 1px solid #e6ded9;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #4a3a45;
+        }
+
+        .fs-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid #d8cfc9;
+            border-radius: 22px;
+            padding: clamp(20px, 5vw, 30px);
+            box-shadow: var(--shadow-card);
+            text-align: center;
+        }
+
+        .fs-kicker {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #6b5665;
+            margin-bottom: 6px;
+        }
+
+        .fs-title {
+            margin: 0;
+            font-size: clamp(1.65rem, 6vw, 2.3rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.12;
+            color: #1b181a;
+        }
+
+        .fs-dedication {
+            margin: 14px 0 0;
+            font-size: clamp(0.94rem, 3.6vw, 1.03rem);
+            line-height: 1.62;
+            color: #544950;
+        }
+
+        .secret-panel {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #f8f5f2;
+            border: 1px solid #c9bcc4;
+            text-align: left;
+            display: none;
+            animation: secretReveal 0.28s ease forwards;
+        }
+
+        .secret-panel.open {
+            display: block;
+        }
+
+        @keyframes secretReveal {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .secret-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #6b5665;
+        }
+
+        .secret-panel-text {
+            margin: 0;
+            font-size: 0.93rem;
+            line-height: 1.52;
+            color: #1b181a;
+        }
+
+        .fs-actions {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-fs {
+            min-height: 46px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: clamp(0.84rem, 3.3vw, 0.92rem);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-fs:active {
+            transform: scale(0.97);
+        }
+
+        .btn-fs-secret {
+            background: #4a3a45;
+            border: 1px solid #4a3a45;
+            color: #ffffff;
+        }
+
+        .btn-fs-secret:hover {
+            background: #6b5665;
+            border-color: #6b5665;
+        }
+
+        .btn-fs-celebrate {
+            background: #ffffff;
+            border: 1px solid #6b5665;
+            color: #4a3a45;
+        }
+
+        .btn-fs-celebrate:hover {
+            background: rgba(107, 86, 101, 0.1);
+        }
+
+        .btn-fs-game {
+            grid-column: 1 / -1;
+            min-height: 48px;
+            background: #1b181a;
+            border: 1px solid #1b181a;
+            color: #ffffff;
+        }
+
+        .btn-fs-game:hover {
+            background: #332d31;
+        }
+
+        /* =========================================================
+           8. MODO 2: MY CHEMICAL ROMANCE (CONVENTIONAL WEAPONS)
+           ========================================================= */
+        .mcr-cover-frame {
+            width: 100%;
+            max-width: 340px;
+            background: #f0e6d2;
+            border: 2px solid #9e1b1b;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+            margin: 0;
+        }
+
+        @media (max-width: 520px) {
+            .mcr-cover-frame {
+                max-width: 260px;
+            }
+        }
+
+        .mcr-cover-top {
+            background: #b01e1e;
+            color: #f7f1e3;
+            padding: 8px 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #1c1917;
+        }
+
+        .mcr-cover-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #d8ccb5;
+        }
+
+        .mcr-cover-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .mcr-notes-card {
+            width: 100%;
+            max-width: 580px;
+            background: #f0e6d2;
+            border: 2px solid #9e1b1b;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+            color: #1c1917;
+        }
+
+        .mcr-card-header {
+            background: #b01e1e;
+            color: #f7f1e3;
+            padding: 13px 18px;
+            border-bottom: 2px solid #1c1917;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mcr-header-title {
+            margin: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: clamp(0.84rem, 3.4vw, 0.98rem);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .mcr-header-counter {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 4px;
+            background: rgba(28, 25, 23, 0.28);
+            border: 1px solid rgba(247, 241, 227, 0.35);
+        }
+
+        .mcr-card-body {
+            padding: clamp(20px, 5vw, 28px);
+        }
+
+        .mcr-note-stage {
+            min-height: 124px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 18px 20px;
+            background: rgba(255, 252, 245, 0.65);
+            border-left: 4px solid #b01e1e;
+            border-top: 1px solid rgba(28, 25, 23, 0.16);
+            border-right: 1px solid rgba(28, 25, 23, 0.16);
+            border-bottom: 1px solid rgba(28, 25, 23, 0.16);
+            border-radius: 4px;
+        }
+
+        .mcr-note-label {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #9e1b1b;
+            margin-bottom: 8px;
+        }
+
+        .mcr-note-message {
+            margin: 0;
+            font-size: clamp(1rem, 4vw, 1.15rem);
+            font-weight: 600;
+            line-height: 1.55;
+            color: #1c1917;
+        }
+
+        .mcr-nav-row {
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-mcr-nav {
+            min-height: 46px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #1c1917;
+            background: #b01e1e;
+            color: #f7f1e3;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.14s ease;
+        }
+
+        .btn-mcr-nav:hover {
+            background: #871515;
+        }
+
+        .btn-mcr-nav:active {
+            transform: scale(0.97);
+        }
+
+        .mcr-dots {
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .mcr-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: 1px solid #9e1b1b;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .mcr-dot.active {
+            background: #b01e1e;
+            transform: scale(1.2);
+        }
+
+        /* =========================================================
+           9. MODAL DEL MINIJUEGO: ATRAPA COMPUS
+           ========================================================= */
+        .game-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(11, 13, 20, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            flex-direction: column;
+            padding: calc(10px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+            color: #ffffff;
+        }
+
+        .game-modal.open {
+            display: flex;
+        }
+
+        .game-shell {
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .game-hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(24, 27, 38, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            padding: 8px 12px;
+            flex-shrink: 0;
+        }
+
+        .hud-stats {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .hud-label {
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .hud-value {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hud-value.gold {
+            color: #fbbf24;
+        }
+
+        .lives-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .life-heart {
+            width: 19px;
+            height: 19px;
+            color: #f43f5e;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .life-heart.lost {
+            opacity: 0.22;
+            transform: scale(0.8);
+            color: #64748b;
+        }
+
+        .btn-game-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .game-canvas-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(180deg, #0b1120 0%, #151c30 65%, #111827 100%);
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .gameover-panel {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 12, 20, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .gameover-panel.show {
+            display: flex;
+        }
+
+        .go-title {
+            margin: 0;
+            font-size: clamp(1.45rem, 6vw, 1.9rem);
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .go-rank-badge {
+            margin: 10px 0 18px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(168, 85, 247, 0.28), rgba(56, 189, 248, 0.22));
+            border: 1px solid rgba(168, 85, 247, 0.55);
+            color: #f3e8ff;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .go-score-grid {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .go-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 10px 18px;
+            min-width: 112px;
+        }
+
+        .go-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-restart {
+            min-height: 46px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #8b5cf6, #0ea5e9);
+            color: #ffffff;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-exit-game {
+            min-height: 46px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .touch-pad {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn-pad {
+            min-height: 54px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(24, 27, 38, 0.94);
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .btn-pad.pressed,
+        .btn-pad:active {
+            background: rgba(56, 189, 248, 0.35);
+            border-color: #38bdf8;
+        }
+
+        .game-hint {
+            margin: 0;
+            text-align: center;
+            font-size: 0.74rem;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Textura oscura para modo MCR -->
+    <div class="mcr-grain" aria-hidden="true"></div>
+
+    <!-- Guirnalda de luces navideñas -->
+    <div id="lightsWire" class="lights-wire" aria-hidden="true"></div>
+
+    <!-- Audios locales (.m4a) -->
+    <audio id="audioFreeSpirits" src="./himnodelmediocre.m4a" loop playsinline preload="auto"></audio>
+    <audio id="audioMcr" src="./theworldisugly.m4a" loop playsinline preload="auto"></audio>
+
+    <!-- Canvas de nieve y confeti -->
+    <canvas id="snowCanvas"></canvas>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- =========================================================
+         1. PANTALLA DE BIENVENIDA (SPLASH OVERLAY)
+         ========================================================= -->
+    <div id="splashOverlay" class="splash-overlay">
+        <div class="splash-card">
+            <div class="splash-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span>EDICIÓN ESPECIAL DE NAVIDAD</span>
+            </div>
+
+            <h1 class="splash-title">Feliz navidad joven</h1>
+            <p class="splash-subtitle">tqm espero q t guste y si no lloro</p>
+
+            <button id="openCardBtn" type="button" class="btn-splash-open">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                    <rect x="2" y="7" width="20" height="5"></rect>
+                    <line x1="12" y1="22" x2="12" y2="7"></line>
+                    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+                </svg>
+                <span>Abrir</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. BARRA SUPERIOR PERSISTENTE
+         ========================================================= -->
+    <header id="topBar" class="top-bar">
+        <div class="top-bar-inner">
+            <!-- Reproductor izquierdo -->
+            <div class="player-pill" aria-label="Reproductor de música">
+                <button id="playPauseBtn" type="button" class="btn-play-toggle" aria-label="Reproducir o pausar">
+                    <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                    <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;" aria-hidden="true">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                </button>
+
+                <div id="equalizer" class="equalizer paused" aria-hidden="true">
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                </div>
+
+                <span id="songLabel" class="song-label">Himno del Mediocre</span>
+
+                <button id="muteBtn" type="button" class="btn-mute" aria-label="Silenciar o activar sonido">
+                    <svg id="iconVolOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg id="iconVolOff" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+
+                <input id="volumeSlider" class="vol-slider" type="range" min="0" max="100" value="80" aria-label="Control de volumen">
+            </div>
+
+            <!-- Pestañas centrales -->
+            <nav class="tabs-wrap" aria-label="Modos de la tarjeta">
+                <button id="tabFreeSpirits" type="button" class="tab-btn active" aria-pressed="true">Free Spirits</button>
+                <button id="tabMcr" type="button" class="tab-btn" aria-pressed="false">My Chemical Romance</button>
+            </nav>
+
+            <!-- Botón de luces derecho -->
+            <button id="lightsBtn" type="button" class="btn-lights" aria-pressed="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+                </svg>
+                <span>Luces</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         CONTENIDO PRINCIPAL
+         ========================================================= -->
+    <main id="mainStage" class="main-stage">
+
+        <!-- =====================================================
+             MODO 1: FREE SPIRITS
+             ===================================================== -->
+        <section id="viewFreeSpirits" class="mode-view active-view" aria-label="Modo Free Spirits">
+            <figure class="fs-gallery-frame">
+                <div class="fs-frame-bar">
+                    <span>FREE SPIRITS</span>
+                    <span>EDICIÓN 2026</span>
+                </div>
+                <div class="fs-photo-box">
+                    <img src="./freespirits.png" alt="Portada Free Spirits">
+                </div>
+                <figcaption class="fs-frame-caption">
+                    <span>HIMNO DEL MEDIOCRE</span>
+                    <span>01</span>
+                </figcaption>
+            </figure>
+
+            <article class="fs-card">
+                <span class="fs-kicker">Tarjeta Navideña</span>
+                <h2 class="fs-title">FELIZ NAVIDAD, GABU</h2>
+
+                <p class="fs-dedication">
+                    Conozco muy poco tus gustos pero la verdad te quiero mucho Gabu, eres mi amiguita y pesh siento q esta canción va contigo ya q me das esa vibra.
+                </p>
+
+                <!-- Caja desplegable de mensajes secretos -->
+                <div id="secretPanel" class="secret-panel" aria-live="polite">
+                    <div class="secret-panel-head">
+                        <span>Mensaje secreto de programación</span>
+                        <span id="secretCounter">1 / 7</span>
+                    </div>
+                    <p id="secretText" class="secret-panel-text"></p>
+                </div>
+
+                <div class="fs-actions">
+                    <button id="secretBtn" type="button" class="btn-fs btn-fs-secret">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Mensaje secreto</span>
+                    </button>
+
+                    <button id="celebrateBtn" type="button" class="btn-fs btn-fs-celebrate">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span>Festejar</span>
+                    </button>
+
+                    <button id="openGameBtn" type="button" class="btn-fs btn-fs-game">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        <span>Minijuego: Atrapa Compus</span>
+                    </button>
+                </div>
+            </article>
+        </section>
+
+        <!-- =====================================================
+             MODO 2: MY CHEMICAL ROMANCE (CONVENTIONAL WEAPONS)
+             ===================================================== -->
+        <section id="viewMcr" class="mode-view" aria-label="Modo My Chemical Romance">
+            <figure class="mcr-cover-frame">
+                <div class="mcr-cover-top">
+                    <span>THE WORLD IS UGLY</span>
+                    <span>RELEASE 03</span>
+                </div>
+                <div class="mcr-cover-box">
+                    <img src="./theworldisugly.png" alt="Portada My Chemical Romance - The World Is Ugly">
+                </div>
+            </figure>
+
+            <article class="mcr-notes-card">
+                <div class="mcr-card-header">
+                    <h2 class="mcr-header-title">CONVENTIONAL WEAPONS // NOTAS PARA GABU</h2>
+                    <span id="mcrCounter" class="mcr-header-counter">01 / 07</span>
+                </div>
+
+                <div class="mcr-card-body">
+                    <div class="mcr-note-stage" aria-live="polite">
+                        <span id="mcrNoteLabel" class="mcr-note-label">NOTA 01</span>
+                        <p id="mcrNoteMessage" class="mcr-note-message"></p>
+                    </div>
+
+                    <div class="mcr-nav-row">
+                        <button id="prevNoteBtn" type="button" class="btn-mcr-nav">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                            <span>Anterior</span>
+                        </button>
+
+                        <button id="nextNoteBtn" type="button" class="btn-mcr-nav">
+                            <span>Siguiente</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="mcrDots" class="mcr-dots" aria-label="Indicador de notas"></div>
+                </div>
+            </article>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         5. MODAL DEL MINIJUEGO: ATRAPA COMPUS
+         ========================================================= -->
+    <div id="gameModal" class="game-modal" role="dialog" aria-modal="true" aria-label="Minijuego Atrapa Compus">
+        <div class="game-shell">
+            <div class="game-hud">
+                <div class="hud-stats">
+                    <div class="hud-item">
+                        <span class="hud-label">Puntos</span>
+                        <span id="scoreDisplay" class="hud-value">0</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">Récord</span>
+                        <span id="bestDisplay" class="hud-value gold">0</span>
+                    </div>
+                    <div class="lives-row" id="livesRow" aria-label="Vidas restantes">
+                        <svg class="life-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        <svg class="life-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        <svg class="life-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                </div>
+
+                <button id="closeGameBtn" type="button" class="btn-game-close" aria-label="Cerrar minijuego">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="game-canvas-wrap" id="gameCanvasWrap">
+                <canvas id="gameCanvas"></canvas>
+
+                <div id="gameOverPanel" class="gameover-panel">
+                    <h3 class="go-title">Partida terminada</h3>
+                    <div id="goRankBadge" class="go-rank-badge">Rango: Trainee</div>
+                    <div class="go-score-grid">
+                        <div class="go-box">
+                            <div class="hud-label">Puntaje</div>
+                            <div id="goScore" class="hud-value">0</div>
+                        </div>
+                        <div class="go-box">
+                            <div class="hud-label">Récord</div>
+                            <div id="goBest" class="hud-value gold">0</div>
+                        </div>
+                    </div>
+                    <div class="go-buttons">
+                        <button id="restartGameBtn" type="button" class="btn-restart">Reiniciar juego</button>
+                        <button id="exitGameBtn" type="button" class="btn-exit-game">Volver</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="touch-pad">
+                <button id="btnLeft" type="button" class="btn-pad" aria-label="Mover a la izquierda">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    <span>Izquierda</span>
+                </button>
+                <button id="btnRight" type="button" class="btn-pad" aria-label="Mover a la derecha">
+                    <span>Derecha</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+
+            <p class="game-hint">Arrastra en la pantalla, usa los botones o A / D y flechas. Laptops (+10), PCs Gamer (+25), esquiva BUG.</p>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. AUDIO DUAL (.m4a) Y CAMBIO DE PESTANAS
+           ========================================================= */
+        const audioFreeSpirits = document.getElementById('audioFreeSpirits');
+        const audioMcr = document.getElementById('audioMcr');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const iconPlay = document.getElementById('iconPlay');
+        const iconPause = document.getElementById('iconPause');
+        const equalizer = document.getElementById('equalizer');
+        const songLabel = document.getElementById('songLabel');
+        const muteBtn = document.getElementById('muteBtn');
+        const iconVolOn = document.getElementById('iconVolOn');
+        const iconVolOff = document.getElementById('iconVolOff');
+        const volumeSlider = document.getElementById('volumeSlider');
+
+        const tabFreeSpirits = document.getElementById('tabFreeSpirits');
+        const tabMcr = document.getElementById('tabMcr');
+        const viewFreeSpirits = document.getElementById('viewFreeSpirits');
+        const viewMcr = document.getElementById('viewMcr');
+
+        let currentMode = 'freespirits';
+        let activeAudio = audioFreeSpirits;
+        let isMuted = false;
+
+        function syncVolume() {
+            const v = Number(volumeSlider.value) / 100;
+            audioFreeSpirits.volume = v;
+            audioMcr.volume = v;
+            audioFreeSpirits.muted = isMuted || v === 0;
+            audioMcr.muted = isMuted || v === 0;
+            const silent = isMuted || v === 0;
+            iconVolOn.style.display = silent ? 'none' : 'block';
+            iconVolOff.style.display = silent ? 'block' : 'none';
+        }
+        syncVolume();
+
+        function updatePlayUI(playing) {
+            iconPlay.style.display = playing ? 'none' : 'block';
+            iconPause.style.display = playing ? 'block' : 'none';
+            equalizer.classList.toggle('paused', !playing);
+        }
+
+        function playCurrentAudio() {
+            syncVolume();
+            const promise = activeAudio.play();
+            if (promise !== undefined) {
+                promise.then(() => updatePlayUI(true)).catch(() => updatePlayUI(false));
+            }
+        }
+
+        function pauseCurrentAudio() {
+            activeAudio.pause();
+            updatePlayUI(false);
+        }
+
+        playPauseBtn.addEventListener('click', () => {
+            if (activeAudio.paused) {
+                playCurrentAudio();
+            } else {
+                pauseCurrentAudio();
+            }
+        });
+
+        muteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            syncVolume();
+        });
+
+        volumeSlider.addEventListener('input', () => {
+            if (Number(volumeSlider.value) > 0) isMuted = false;
+            syncVolume();
+        });
+
+        function switchMode(mode) {
+            if (currentMode === mode) return;
+            const wasPlaying = !activeAudio.paused;
+
+            activeAudio.pause();
+            currentMode = mode;
+
+            if (mode === 'freespirits') {
+                document.body.classList.remove('theme-mcr');
+                viewFreeSpirits.classList.add('active-view');
+                viewMcr.classList.remove('active-view');
+                tabFreeSpirits.classList.add('active');
+                tabFreeSpirits.setAttribute('aria-pressed', 'true');
+                tabMcr.classList.remove('active');
+                tabMcr.setAttribute('aria-pressed', 'false');
+                songLabel.textContent = 'Himno del Mediocre';
+                activeAudio = audioFreeSpirits;
+            } else {
+                document.body.classList.add('theme-mcr');
+                viewMcr.classList.add('active-view');
+                viewFreeSpirits.classList.remove('active-view');
+                tabMcr.classList.add('active');
+                tabMcr.setAttribute('aria-pressed', 'true');
+                tabFreeSpirits.classList.remove('active');
+                tabFreeSpirits.setAttribute('aria-pressed', 'false');
+                songLabel.textContent = 'The World Is Ugly';
+                activeAudio = audioMcr;
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (wasPlaying) {
+                playCurrentAudio();
+            } else {
+                updatePlayUI(false);
+            }
+        }
+
+        tabFreeSpirits.addEventListener('click', () => switchMode('freespirits'));
+        tabMcr.addEventListener('click', () => switchMode('mcr'));
+
+        /* =========================================================
+           2. PANTALLA DE BIENVENIDA
+           ========================================================= */
+        const splashOverlay = document.getElementById('splashOverlay');
+        const openCardBtn = document.getElementById('openCardBtn');
+        const topBar = document.getElementById('topBar');
+        const mainStage = document.getElementById('mainStage');
+
+        openCardBtn.addEventListener('click', () => {
+            playCurrentAudio();
+            splashOverlay.classList.add('hidden-splash');
+            setTimeout(() => {
+                splashOverlay.style.display = 'none';
+            }, 560);
+
+            topBar.classList.add('visible');
+            mainStage.classList.add('visible');
+            launchConfetti();
+        });
+
+        /* =========================================================
+           3. LUCES NAVIDEÑAS
+           ========================================================= */
+        const lightsWire = document.getElementById('lightsWire');
+        const lightsBtn = document.getElementById('lightsBtn');
+        let lightsEnabled = true;
+
+        function buildLights() {
+            lightsWire.innerHTML = '';
+            const count = Math.max(10, Math.floor(window.innerWidth / 52));
+            const colors = ['bulb-red', 'bulb-gold', 'bulb-mauve', 'bulb-ice'];
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.className = 'bulb ' + colors[i % colors.length];
+                lightsWire.appendChild(bulb);
+            }
+        }
+
+        lightsBtn.addEventListener('click', () => {
+            lightsEnabled = !lightsEnabled;
+            lightsWire.style.opacity = lightsEnabled ? '1' : '0';
+            lightsBtn.classList.toggle('lights-off', !lightsEnabled);
+            lightsBtn.setAttribute('aria-pressed', String(lightsEnabled));
+        });
+
+        /* =========================================================
+           4. MENSAJES SECRETOS DE PROGRAMACIÓN (FREE SPIRITS)
+           ========================================================= */
+        const programmingSecrets = [
+            'Tu código compila a la primera sin un solo bug; hasta el compilador te tiene respeto.',
+            'Nivel senior absoluto: resuelves algoritmos difíciles con una calma que impresiona.',
+            'Tu lógica es tan impecable que cualquier problema complejo termina viéndose fácil en tus manos.',
+            'Con un buen café y tu editor abierto, no hay error en producción que se te resista.',
+            'Nuestra amistad tiene complejidad O(1): directa, constante y siempre confiable.',
+            'Que este nuevo año te traiga cero conflictos en Git y puro código limpio.',
+            'Feliz Navidad a la programadora más pro: mente brillante frente al teclado y siempre gran persona.'
+        ];
+
+        const secretBtn = document.getElementById('secretBtn');
+        const secretPanel = document.getElementById('secretPanel');
+        const secretText = document.getElementById('secretText');
+        const secretCounter = document.getElementById('secretCounter');
+        let secretIndex = 0;
+
+        secretBtn.addEventListener('click', () => {
+            secretText.textContent = programmingSecrets[secretIndex];
+            secretCounter.textContent = (secretIndex + 1) + ' / ' + programmingSecrets.length;
+            secretIndex = (secretIndex + 1) % programmingSecrets.length;
+
+            secretPanel.classList.remove('open');
+            void secretPanel.offsetWidth;
+            secretPanel.classList.add('open');
+        });
+
+        /* =========================================================
+           5. NOTAS DE MY CHEMICAL ROMANCE (7 MENSAJES)
+           ========================================================= */
+        const mcrNotes = [
+            'Gracias por ser parte de mi vida y un tiempo de mi familia (extraño a tu prima).',
+            'Si vuelvo con tu prima dejo de tomar y invito cena uwu xd',
+            'Aunque el mundo a veces se ponga feo, siempre voy a agradecer haberte conocido y tener tu amistad.',
+            'Gracias por las risas, las charlas y por quedarte con buena vibra incluso cuando todo cambia.',
+            'Ojalá este nuevo año te traiga puro éxito, código sin errores y todo lo bueno que te mereces, Gabu.',
+            'Siempre vas a tener aquí a alguien que te aprecia con mucho cariño y te desea lo mejor en cada paso.',
+            'Feliz Navidad otra vez, joven. Prometo no llorar si te gustó la página (y si vuelvo con tu prima, la cena va en serio).'
+        ];
+
+        const mcrCounter = document.getElementById('mcrCounter');
+        const mcrNoteLabel = document.getElementById('mcrNoteLabel');
+        const mcrNoteMessage = document.getElementById('mcrNoteMessage');
+        const prevNoteBtn = document.getElementById('prevNoteBtn');
+        const nextNoteBtn = document.getElementById('nextNoteBtn');
+        const mcrDots = document.getElementById('mcrDots');
+        let currentNoteIdx = 0;
+
+        function padTwo(n) {
+            return n < 10 ? '0' + n : String(n);
+        }
+
+        function renderMcrNote() {
+            const num = padTwo(currentNoteIdx + 1);
+            const total = padTwo(mcrNotes.length);
+            mcrCounter.textContent = num + ' / ' + total;
+            mcrNoteLabel.textContent = 'NOTA ' + num;
+            mcrNoteMessage.textContent = mcrNotes[currentNoteIdx];
+
+            const dots = mcrDots.querySelectorAll('.mcr-dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === currentNoteIdx);
+            });
+        }
+
+        function initMcrDots() {
+            mcrDots.innerHTML = '';
+            mcrNotes.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mcr-dot';
+                btn.setAttribute('aria-label', 'Ir a nota ' + (idx + 1));
+                btn.addEventListener('click', () => {
+                    currentNoteIdx = idx;
+                    renderMcrNote();
+                });
+                mcrDots.appendChild(btn);
+            });
+            renderMcrNote();
+        }
+
+        prevNoteBtn.addEventListener('click', () => {
+            currentNoteIdx = (currentNoteIdx - 1 + mcrNotes.length) % mcrNotes.length;
+            renderMcrNote();
+        });
+
+        nextNoteBtn.addEventListener('click', () => {
+            currentNoteIdx = (currentNoteIdx + 1) % mcrNotes.length;
+            renderMcrNote();
+        });
+
+        initMcrDots();
+
+        /* =========================================================
+           6. NIEVE AMBIENTAL Y CONFETI
+           ========================================================= */
+        const snowCanvas = document.getElementById('snowCanvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        const celebrateBtn = document.getElementById('celebrateBtn');
+
+        let flakes = [];
+        let confetti = [];
+
+        function initSnow() {
+            flakes = [];
+            const count = window.innerWidth < 600 ? 38 : 65;
+            for (let i = 0; i < count; i++) {
+                flakes.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    r: Math.random() * 2.4 + 1,
+                    vy: Math.random() * 0.75 + 0.3,
+                    vx: Math.random() * 0.35 - 0.175,
+                    alpha: Math.random() * 0.45 + 0.2
+                });
+            }
+        }
+
+        function animateSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            const isMcr = document.body.classList.contains('theme-mcr');
+
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                snowCtx.fillStyle = isMcr
+                    ? 'rgba(240, 230, 210, ' + (f.alpha * 0.65) + ')'
+                    : 'rgba(107, 86, 101, ' + (f.alpha * 0.55) + ')';
+                snowCtx.fill();
+
+                f.y += f.vy;
+                f.x += f.vx + Math.sin(f.y * 0.014) * 0.2;
+
+                if (f.y > snowCanvas.height + 6) {
+                    f.y = -6;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width + 6) f.x = -6;
+                if (f.x < -6) f.x = snowCanvas.width + 6;
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        function spawnConfetti(cx, cy, amount) {
+            const palette = ['#6b5665', '#4a3a45', '#1b181a', '#c9a227', '#d8cfc9', '#ffffff'];
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8.5 + 3;
+                confetti.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 3.2,
+                    size: Math.random() * 6 + 4,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * 360,
+                    rotV: Math.random() * 10 - 5,
+                    life: 1,
+                    decay: Math.random() * 0.014 + 0.008
+                });
+            }
+        }
+
+        function launchConfetti() {
+            spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.42, 85);
+            setTimeout(() => spawnConfetti(window.innerWidth * 0.25, window.innerHeight * 0.35, 45), 140);
+            setTimeout(() => spawnConfetti(window.innerWidth * 0.75, window.innerHeight * 0.35, 45), 250);
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const p = confetti[i];
+                p.vy += 0.2;
+                p.vx *= 0.99;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.rotV;
+                p.life -= p.decay;
+
+                if (p.life <= 0) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rot * Math.PI) / 180);
+                confettiCtx.globalAlpha = p.life;
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                confettiCtx.restore();
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        celebrateBtn.addEventListener('click', launchConfetti);
+
+        /* =========================================================
+           7. MINIJUEGO: ATRAPA COMPUS (60 FPS + DELTA TIME)
+           ========================================================= */
+        const gameModal = document.getElementById('gameModal');
+        const openGameBtn = document.getElementById('openGameBtn');
+        const closeGameBtn = document.getElementById('closeGameBtn');
+        const exitGameBtn = document.getElementById('exitGameBtn');
+        const restartGameBtn = document.getElementById('restartGameBtn');
+        const gameCanvasWrap = document.getElementById('gameCanvasWrap');
+        const gameCanvas = document.getElementById('gameCanvas');
+        const gCtx = gameCanvas.getContext('2d');
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const bestDisplay = document.getElementById('bestDisplay');
+        const livesRow = document.getElementById('livesRow');
+        const gameOverPanel = document.getElementById('gameOverPanel');
+        const goRankBadge = document.getElementById('goRankBadge');
+        const goScore = document.getElementById('goScore');
+        const goBest = document.getElementById('goBest');
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+
+        const RECORD_KEY = 'gabu_atrapa_compus_record';
+        let bestScore = Number(localStorage.getItem(RECORD_KEY) || 0);
+        bestDisplay.textContent = bestScore;
+
+        let gameActive = false;
+        let gameFrameId = null;
+        let score = 0;
+        let lives = 3;
+        let items = [];
+        let popups = [];
+        let spawnTimer = 0;
+        let lastTs = 0;
+        let hitFlash = 0;
+        let shakeTime = 0;
+
+        const controls = { left: false, right: false };
+
+        const player = {
+            x: 210,
+            y: 420,
+            w: 58,
+            h: 72,
+            speed: 420
+        };
+
+        function resizeGameCanvas() {
+            const rect = gameCanvasWrap.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            gameCanvas.width = Math.floor(rect.width);
+            gameCanvas.height = Math.floor(rect.height);
+
+            const scale = Math.max(0.84, Math.min(1.12, gameCanvas.width / 420));
+            player.w = Math.round(56 * scale);
+            player.h = Math.round(70 * scale);
+            player.y = gameCanvas.height - player.h - 14;
+            player.x = Math.max(player.w / 2, Math.min(gameCanvas.width - player.w / 2, player.x));
+        }
+
+        function updateLivesUI() {
+            const hearts = livesRow.querySelectorAll('.life-heart');
+            hearts.forEach((h, i) => h.classList.toggle('lost', i >= lives));
+        }
+
+        function getRank(pts) {
+            if (pts >= 300) return 'Leyenda del Código';
+            if (pts >= 200) return 'Tech Lead';
+            if (pts >= 120) return 'Senior Dev';
+            if (pts >= 50) return 'Junior Dev';
+            return 'Trainee';
+        }
+
+        function startNewGame() {
+            score = 0;
+            lives = 3;
+            items = [];
+            popups = [];
+            spawnTimer = 0.35;
+            hitFlash = 0;
+            shakeTime = 0;
+            scoreDisplay.textContent = '0';
+            bestDisplay.textContent = bestScore;
+            updateLivesUI();
+            gameOverPanel.classList.remove('show');
+            resizeGameCanvas();
+            player.x = gameCanvas.width / 2;
+            gameActive = true;
+            lastTs = performance.now();
+            if (gameFrameId) cancelAnimationFrame(gameFrameId);
+            gameFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function closeGame() {
+            gameActive = false;
+            if (gameFrameId) cancelAnimationFrame(gameFrameId);
+            gameModal.classList.remove('open');
+            document.body.classList.remove('no-scroll');
+        }
+
+        function finishGame() {
+            gameActive = false;
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem(RECORD_KEY, String(bestScore));
+                bestDisplay.textContent = bestScore;
+            }
+            goScore.textContent = score;
+            goBest.textContent = bestScore;
+            goRankBadge.textContent = 'Rango: ' + getRank(score);
+            gameOverPanel.classList.add('show');
+        }
+
+        function spawnFallingObject() {
+            const difficulty = 1 + Math.min(1.65, score / 220);
+            const r = Math.random();
+            let type = 'laptop';
+            let speed = (175 + Math.random() * 75) * difficulty;
+            let size = Math.max(34, Math.min(44, gameCanvas.width * 0.095));
+
+            if (r < 0.24) {
+                type = 'bug';
+                speed = (195 + Math.random() * 85) * difficulty;
+            } else if (r < 0.40) {
+                type = 'gamer';
+                speed = (240 + Math.random() * 90) * difficulty;
+                size = size * 1.06;
+            }
+
+            const pad = size * 0.7;
+            items.push({
+                type,
+                x: pad + Math.random() * (gameCanvas.width - pad * 2),
+                y: -size,
+                size,
+                speed,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function addPopup(x, y, text, color) {
+            popups.push({ x, y, text, color, life: 1 });
+        }
+
+        /* Personaje femenino con cabello verde esmeralda, violeta neón y azul eléctrico */
+        function drawPlayer(ctx) {
+            const s = player.w / 56;
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            ctx.scale(s, s);
+
+            // Sombra en el piso
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+            ctx.beginPath();
+            ctx.ellipse(0, 68, 24, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cabello largo trasero en 3 capas vibrantes: verde esmeralda, violeta neón, azul eléctrico
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.roundRect(-26, 6, 19, 44, 8);
+            ctx.fill();
+
+            ctx.fillStyle = '#a855f7';
+            ctx.beginPath();
+            ctx.roundRect(-9, 4, 18, 48, 8);
+            ctx.fill();
+
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath();
+            ctx.roundRect(7, 6, 19, 44, 8);
+            ctx.fill();
+
+            // Sudadera / Hoodie
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(-17, 36, 34, 28, 9);
+            ctx.fill();
+
+            // Cordones de la sudadera
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-6, 40);
+            ctx.lineTo(-6, 54);
+            ctx.moveTo(6, 40);
+            ctx.lineTo(6, 54);
+            ctx.stroke();
+
+            // Brazos abiertos para atrapar
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-15, 44);
+            ctx.lineTo(-27, 36);
+            ctx.moveTo(15, 44);
+            ctx.lineTo(27, 36);
+            ctx.stroke();
+
+            // Manos
+            ctx.fillStyle = '#fbd3b6';
+            ctx.beginPath();
+            ctx.arc(-28, 35, 4.2, 0, Math.PI * 2);
+            ctx.arc(28, 35, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cuello y rostro
+            ctx.fillStyle = '#fbd3b6';
+            ctx.fillRect(-4, 31, 8, 7);
+            ctx.beginPath();
+            ctx.arc(0, 20, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mejillas
+            ctx.fillStyle = 'rgba(244, 114, 182, 0.4)';
+            ctx.beginPath();
+            ctx.arc(-7, 23, 2.8, 0, Math.PI * 2);
+            ctx.arc(7, 23, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojos
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-5, 19, 2.3, 0, Math.PI * 2);
+            ctx.arc(5, 19, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-4.3, 18.2, 0.9, 0, Math.PI * 2);
+            ctx.arc(5.7, 18.2, 0.9, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sonrisa
+            ctx.strokeStyle = '#9f1239';
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.arc(0, 22, 4.2, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            // Flequillo tricolor (verde esmeralda, violeta neón, azul eléctrico)
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(-8, 10, 8.5, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#a855f7';
+            ctx.beginPath();
+            ctx.arc(0, 8, 8.5, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath();
+            ctx.arc(8, 10, 8.5, Math.PI, Math.PI * 2);
+            ctx.fill();
+
+            // Mechones frontales laterales
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.roundRect(-16, 10, 5, 18, 3);
+            ctx.fill();
+
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath();
+            ctx.roundRect(11, 10, 5, 18, 3);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawItem(ctx, item) {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            const s = item.size;
+
+            if (item.type === 'laptop') {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.roundRect(-s * 0.45, -s * 0.35, s * 0.9, s * 0.56, 4);
+                ctx.fill();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-s * 0.38, -s * 0.28, s * 0.76, s * 0.42);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(-s * 0.30, -s * 0.20, s * 0.35, 3);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(-s * 0.30, -s * 0.08, s * 0.52, 3);
+                ctx.fillStyle = '#c084fc';
+                ctx.fillRect(-s * 0.30, s * 0.04, s * 0.28, 3);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.roundRect(-s * 0.56, s * 0.21, s * 1.12, s * 0.14, 3);
+                ctx.fill();
+            } else if (item.type === 'gamer') {
+                ctx.shadowColor = '#fbbf24';
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.roundRect(-s * 0.46, -s * 0.38, s * 0.92, s * 0.62, 5);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#1e1b4b';
+                ctx.fillRect(-s * 0.38, -s * 0.30, s * 0.76, s * 0.46);
+
+                const rgbGrad = ctx.createLinearGradient(-s * 0.35, 0, s * 0.35, 0);
+                rgbGrad.addColorStop(0, '#10b981');
+                rgbGrad.addColorStop(0.5, '#a855f7');
+                rgbGrad.addColorStop(1, '#0ea5e9');
+                ctx.fillStyle = rgbGrad;
+                ctx.fillRect(-s * 0.32, -s * 0.12, s * 0.64, s * 0.14);
+
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.roundRect(-s * 0.56, s * 0.24, s * 1.12, s * 0.14, 3);
+                ctx.fill();
+            } else {
+                const jitter = Math.sin(item.phase * 8) * 1.5;
+                ctx.translate(jitter, 0);
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.roundRect(-s * 0.46, -s * 0.34, s * 0.92, s * 0.68, 6);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = '#fca5a5';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-s * 0.42, -s * 0.30, s * 0.84, s * 0.60);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 ' + Math.round(s * 0.32) + 'px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('BUG', 0, 1);
+            }
+
+            ctx.restore();
+        }
+
+        function gameLoop(now) {
+            if (!gameActive) return;
+            const dt = Math.min(0.04, (now - lastTs) / 1000);
+            lastTs = now;
+
+            if (controls.left) player.x -= player.speed * dt;
+            if (controls.right) player.x += player.speed * dt;
+            player.x = Math.max(player.w / 2, Math.min(gameCanvas.width - player.w / 2, player.x));
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnFallingObject();
+                spawnTimer = Math.max(0.36, 0.92 - score * 0.002);
+            }
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                const it = items[i];
+                it.y += it.speed * dt;
+                it.phase += dt;
+
+                const hitX = Math.abs(it.x - player.x) < (player.w * 0.52 + it.size * 0.38);
+                const hitY = it.y + it.size * 0.35 > player.y + 8 && it.y - it.size * 0.35 < player.y + player.h;
+
+                if (hitX && hitY) {
+                    if (it.type === 'laptop') {
+                        score += 10;
+                        addPopup(it.x, it.y, '+10', '#38bdf8');
+                    } else if (it.type === 'gamer') {
+                        score += 25;
+                        addPopup(it.x, it.y, '+25', '#fbbf24');
+                    } else {
+                        lives -= 1;
+                        hitFlash = 0.55;
+                        shakeTime = 0.22;
+                        updateLivesUI();
+                        addPopup(it.x, it.y, 'BUG', '#f43f5e');
+                        if (lives <= 0) {
+                            items.splice(i, 1);
+                            scoreDisplay.textContent = score;
+                            finishGame();
+                            return;
+                        }
+                    }
+
+                    scoreDisplay.textContent = score;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestDisplay.textContent = bestScore;
+                        localStorage.setItem(RECORD_KEY, String(bestScore));
+                    }
+                    items.splice(i, 1);
+                    continue;
+                }
+
+                if (it.y - it.size > gameCanvas.height) {
+                    items.splice(i, 1);
+                }
+            }
+
+            for (let i = popups.length - 1; i >= 0; i--) {
+                const p = popups[i];
+                p.y -= 52 * dt;
+                p.life -= 1.4 * dt;
+                if (p.life <= 0) popups.splice(i, 1);
+            }
+
+            if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - 1.8 * dt);
+            if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+            gCtx.save();
+            gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+            if (shakeTime > 0) {
+                gCtx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+            }
+
+            // Cuadrícula sutil de fondo
+            gCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+            gCtx.lineWidth = 1;
+            for (let x = 0; x < gameCanvas.width; x += 40) {
+                gCtx.beginPath();
+                gCtx.moveTo(x, 0);
+                gCtx.lineTo(x, gameCanvas.height);
+                gCtx.stroke();
+            }
+            for (let y = 0; y < gameCanvas.height; y += 40) {
+                gCtx.beginPath();
+                gCtx.moveTo(0, y);
+                gCtx.lineTo(gameCanvas.width, y);
+                gCtx.stroke();
+            }
+
+            for (let i = 0; i < items.length; i++) {
+                drawItem(gCtx, items[i]);
+            }
+            drawPlayer(gCtx);
+
+            for (let i = 0; i < popups.length; i++) {
+                const p = popups[i];
+                gCtx.save();
+                gCtx.globalAlpha = p.life;
+                gCtx.fillStyle = p.color;
+                gCtx.font = '800 16px system-ui, sans-serif';
+                gCtx.textAlign = 'center';
+                gCtx.fillText(p.text, p.x, p.y);
+                gCtx.restore();
+            }
+
+            if (hitFlash > 0) {
+                gCtx.fillStyle = 'rgba(225, 29, 72, ' + hitFlash + ')';
+                gCtx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+            }
+
+            gCtx.restore();
+            gameFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        openGameBtn.addEventListener('click', () => {
+            gameModal.classList.add('open');
+            document.body.classList.add('no-scroll');
+            startNewGame();
+        });
+
+        closeGameBtn.addEventListener('click', closeGame);
+        exitGameBtn.addEventListener('click', closeGame);
+        restartGameBtn.addEventListener('click', startNewGame);
+
+        window.addEventListener('keydown', (e) => {
+            if (!gameActive) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (!gameActive) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = false;
+        });
+
+        gameCanvas.addEventListener('mousemove', (e) => {
+            if (!gameActive) return;
+            const rect = gameCanvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            player.x = Math.max(player.w / 2, Math.min(gameCanvas.width - player.w / 2, mx));
+        });
+
+        function handleTouchDrag(e) {
+            if (!gameActive || !e.touches || e.touches.length === 0) return;
+            e.preventDefault();
+            const rect = gameCanvas.getBoundingClientRect();
+            const tx = e.touches[0].clientX - rect.left;
+            player.x = Math.max(player.w / 2, Math.min(gameCanvas.width - player.w / 2, tx));
+        }
+
+        gameCanvas.addEventListener('touchstart', handleTouchDrag, { passive: false });
+        gameCanvas.addEventListener('touchmove', handleTouchDrag, { passive: false });
+
+        function bindDirectionBtn(btn, dir) {
+            const onDown = (e) => {
+                e.preventDefault();
+                controls[dir] = true;
+                btn.classList.add('pressed');
+            };
+            const onUp = (e) => {
+                e.preventDefault();
+                controls[dir] = false;
+                btn.classList.remove('pressed');
+            };
+            btn.addEventListener('pointerdown', onDown);
+            btn.addEventListener('pointerup', onUp);
+            btn.addEventListener('pointercancel', onUp);
+            btn.addEventListener('pointerleave', onUp);
+            btn.addEventListener('touchstart', onDown, { passive: false });
+            btn.addEventListener('touchend', onUp, { passive: false });
+            btn.addEventListener('touchcancel', onUp, { passive: false });
+        }
+
+        bindDirectionBtn(btnLeft, 'left');
+        bindDirectionBtn(btnRight, 'right');
+
+        /* =========================================================
+           8. INICIALIZACIÓN Y REDIMENSIONAMIENTO
+           ========================================================= */
+        function handleResize() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            buildLights();
+            if (gameModal.classList.contains('open')) {
+                resizeGameCanvas();
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        window.onload = function () {
+            handleResize();
+            initSnow();
+            animateSnow();
+            animateConfetti();
+        };
+    </script>
+</body>
+</html>
